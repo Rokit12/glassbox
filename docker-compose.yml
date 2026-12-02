@@ -1,0 +1,5 @@
+services:
+  yugabytedb:
+    image: yugabytedb/yugabyte:latest
+    command: ["bin/yugabyted", "start", "--background=false"]
+    ports: ["5433:5433", "15433:15433"]

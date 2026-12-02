@@ -1,0 +1,43 @@
+# glassbox live run: hosted Meko (Standard tier) + claude-sonnet-5-5, started 2026-11-29T06:57:40Z
+policy {'added_docs': 0, 'already_present': 1}
+run ok
+resume {'resumed': 1, 'from': 'Meko checkpoint memories + trace conversations'}
+audit {'outcomes': {'approve': 5, 'decline': 4, 'refer': 3}}
+Decisions traced {'Result': 12}
+Approve / refer / decline {'Result': '5 / 3 / 4'}
+Trace steps {'Result': 184}
+Failed → resumed from Meko checkpoint {'Result': '0 failed · 1 resumed'}
+Tokens per decision {'Result': 6338}
+Open a decision and press 'Explain this decision': a plain-English account built only from its Meko trace. 
+# Why was Lucia B.'s application REFER?
+
+**In one sentence:** the system referred this $16,000 loan because address on the application differs from the credit file.
+
+**The rules it applied** (quoted from the lending policy in the knowledge base):
+- **LP-5 Identity and sanctions**: Identity must verify. An address mismatch between the application and the bureau file is referred for manual verification. A sanctions-list match is declined and escalated to compliance.
+
+**The facts it used, and where each came from:**
+- credit score 698: credit bureau agent (bureau API)
+- debt-to-income 20% including the new $414 payment: affordability agent
+- identity verified, address match False, sanctions match False: identity agent (KYC API)
+- payslip 21 days old: intake agent
+
+**Meko's own view of this trace:** Meko portal → Observe, session `9abe38fbef684b189e2206d907df77a4`
+
+## Full trace
+
+**Outcome:** REFER
+
+**Agents involved:** intake, identity, credit_bureau, affordability, policy, decision, notice · **steps:** 16 · **time:** 39.3s · **LLM tokens:** 6346 · **Meko conversation:** `9abe38fbef684b189e2206d907df77a4`
+
+### What happened, step by step
+
+1. **intake** ran a check — *check documents*. ID and form received; payslip is 21 days old
+2. **intake** saved a checkpoint — *checkpoint*. **Intake check: Applicant A-109**
+
+**Documents received**
+| Document | Status |
+|---|---|
+| ID document |
+llm: claude-sonnet-5-5 · 96 model calls · 0 fallbacks
+# exit 0 after 516s

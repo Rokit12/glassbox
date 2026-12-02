@@ -1,0 +1,49 @@
+{
+ "app": "glassbox",
+ "scenes": [
+  {
+   "do": "card",
+   "title": "Glassbox",
+   "lines": [
+    "Theme 7 · Best auditability",
+    "Anyone can answer: why did the agent do that? In two minutes."
+   ],
+   "say": "Glassbox. A seven agent lending pre screen where every decision can be explained. This recording runs on the local Meko stand-in, so it is fast and repeatable. The closing card shows the numbers from the live run on hosted Meko with Claude."
+  },
+  {
+   "do": "step",
+   "step": "policy",
+   "say": "The lending policy loads into a Meko knowledge base."
+  },
+  {
+   "do": "step",
+   "step": "run",
+   "say": "Twelve applications run through seven agents. One credit bureau call times out on purpose."
+  },
+  {
+   "do": "step",
+   "step": "resume",
+   "say": "The failed workflow resumes from its Meko checkpoint, not from the start."
+  },
+  {
+   "do": "step",
+   "step": "audit",
+   "say": "The audit report is built from trace data. Every decision is also exported as OpenTelemetry spans."
+  },
+  {
+   "do": "item",
+   "match": "A-107",
+   "say": "Here is application A 1 0 7. Each step shows which agent acted, what context it used, and why."
+  },
+  {
+   "do": "card",
+   "title": "Live run · hosted Meko + Claude Sonnet 5.5",
+   "lines": [
+    "Decisions traced: 12 of 12",
+    "OpenTelemetry spans: 196",
+    "Failed workflow resumed from checkpoint"
+   ],
+   "say": "Live, all twelve decisions were traced, with one hundred ninety six OpenTelemetry spans, and the failed workflow resumed from its checkpoint."
+  }
+ ]
+}

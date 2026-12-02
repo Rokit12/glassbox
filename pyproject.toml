@@ -1,0 +1,15 @@
+[project]
+name = "glassbox"
+version = "0.1.0"
+description = "Glassbox: show your work: multi-agent app on Meko (Yugabyte's context engine)"
+requires-python = ">=3.10"
+dependencies = ["fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27", "pydantic>=2", "anthropic>=0.40"]
+
+[project.optional-dependencies]
+otel = ["opentelemetry-sdk>=1.25", "opentelemetry-exporter-otlp-proto-http>=1.25"]
+yugabyte = ["psycopg[binary]>=3.1"]
+dev = ["pytest>=8", "playwright>=1.40"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests", "glassbox"]

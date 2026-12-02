@@ -1,0 +1,41 @@
+=== ledgerline · meko cloud
+  rules: {'added_docs': 1, 'already_present': 0} (5s)
+  session1: {'asked': 0, 'recalled': 0, 'recommendations': 5} (20s)
+  session2: {'asked': 0, 'recalled': 15, 'recommendations': 5} (48s)
+  session3: {'asked': 0, 'recalled': 15, 'recommendations': 6} (64s)
+  session4: {'asked': 0, 'recalled': 17, 'recommendations': 5} (80s)
+  baseline: ok (84s)
+   Facts recalled from memory {'Session 1': 0, 'Session 2': 15, 'Session 3': 15, 'Session 4': 17}
+   Questions re-asked (with Meko) {'Session 1': 0, 'Session 2': 0, 'Session 3': 0, 'Session 4': 0}
+   Questions re-asked (no memory) {'Session 1': 0, 'Session 2': 9, 'Session 3': 9, 'Session 4': 7}
+   Recommendations {'Session 1': 5, 'Session 2': 5, 'Session 3': 6, 'Session 4': 5}
+   Recs with traced sources {'Session 1': 1.0, 'Session 2': 1.0, 'Session 3': 1.0, 'Session 4': 1.0}
+   Plan changes {'Session 1': 0, 'Session 2': 4, 'Session 3': 6, 'Session 4': 6}
+   Synthetic household; for demonstration only, not financial advice. 'No memory' runs the same agents with no Meko memory: they must ask the h 
+  calls: {'conversation_add_message': 8, 'context_search': 0, 'memory_search': 0, 'knowledgebase_search': 8, 'memory_add': 25}
+=== chartwell · meko cloud
+  ingest: {'chartwell-clinical': 10, 'chartwell-pharmacy': 15, 'chartwell-billing': 7} (47s)
+  summaries: ok (55s)
+  medrec: ok (66s)
+  careplans: ok (74s)
+  billing: ok (78s)
+  audit: {'traces': 21, 'denials': 0} (85s)
+   Patients {'Result': 5}
+   Planted medication problems found {'Result': '6/6'}
+   False alerts {'Result': 0}
+   Summary statements with a source {'Result': '35/35'}
+   Access denials (billing → clinical) {'Result': 5}
+   Traces audited {'Result': 21}
+   Synthetic patients only; not for clinical use. Access separation is enforced per agent by datapack scope and every attempt is in the trace. 
+  calls: {'conversation_add_message': 22, 'context_search': 0, 'memory_search': 0, 'knowledgebase_search': 10, 'memory_add': 69}
+=== glassbox · meko cloud
+  policy: {'added_docs': 1, 'already_present': 0} (8s)
+  run: ok (33s)
+  resume: {'resumed': 1} (36s)
+  audit: {'outcomes': {'approve': 5, 'decline': 4, 'refer': 3}} (40s)
+   Decisions traced {'Result': 12}
+   Approve / refer / decline {'Result': '5 / 3 / 4'}
+   Trace steps {'Result': 188}
+   Failed → resumed from trace {'Result': '0 failed · 1 resumed'}
+   Open a decision and press 'Explain this decision': a plain-English account built only from its Meko trace. 
+  calls: {'conversation_add_message': 14, 'context_search': 0, 'memory_search': 12, 'knowledgebase_search': 12, 'memory_add': 17}

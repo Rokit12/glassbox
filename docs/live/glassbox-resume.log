@@ -1,0 +1,13 @@
+# Glassbox resume-from-Meko check on hosted Meko, 2026-11-25T11:53Z
+meko mode: cloud
+run: A-107 failed
+local app database and trace mirror deleted
+checkpoint memory in Meko: {"applicant": "A-107", "status": "failed", "completed": ["intake", "identity"], "next": "credit_bureau", "trace": "7d57819f2f4d433cb4d4985cfd2f9fc3", "memory_id": "ed0552c0-e187-45c4-a62d-e0a4178fc47e"}
+resume: {'resumed': 1, 'from': 'Meko checkpoint memories + trace conversations'}
+A-107 after resume: done approve resumed 1
+trace in Meko: 17 steps: ['check documents', 'checkpoint', 'identity + sanctions check (KYC API)', 'checkpoint', 'FAILED', 'resume from Meko checkpoint', 'pull credit file (bureau API)', 'checkpoint', 'compute DTI', 'checkpoint', 'retrieve lending policy', 'checkpoint', 'read shared notes', 'decide: APPROVE', 'checkpoint', 'plain-language notice', 'checkpoint']
+intake ran once: True | identity ran once: True
+step numbers unique: True
+tokens per agent turn: [195, 222, 234, 289, 403, 504, 534]
+final checkpoint: done
+meko calls: {'datapack_search': 2, 'memory_get_all': 4, 'memory_delete_by_id': 1, 'conversation_create': 3, 'memory_add': 1, 'track_token_usage': 7, 'memory_get_by_id': 1, 'memory_update': 7, 'conversation_add_message': 3, 'conversation_get': 8, 'knowledgebase_search': 1, 'memory_search': 1, 'artifact_put': 1}

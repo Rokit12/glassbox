@@ -1,0 +1,59 @@
+1
+00:00:01,122 --> 00:00:01,460
+Glassbox.
+
+2
+00:00:01,460 --> 00:00:05,519
+A seven agent lending pre screen where every decision can be explained.
+
+3
+00:00:05,519 --> 00:00:10,254
+This recording runs on the local Meko stand-in, so it is fast and repeatable.
+
+4
+00:00:10,254 --> 00:00:12,960
+The closing card shows the numbers from the
+
+5
+00:00:12,960 --> 00:00:15,328
+live run on hosted Meko with Claude.
+
+6
+00:00:16,030 --> 00:00:18,910
+The lending policy loads into a Meko knowledge base.
+
+7
+00:00:19,612 --> 00:00:21,914
+Twelve applications run through seven agents.
+
+8
+00:00:21,914 --> 00:00:24,982
+One credit bureau call times out on purpose.
+
+9
+00:00:25,685 --> 00:00:29,461
+The failed workflow resumes from its Meko checkpoint, not from the start.
+
+10
+00:00:30,162 --> 00:00:33,287
+The audit report is built from trace data.
+
+11
+00:00:33,287 --> 00:00:36,412
+Every decision is also exported as OpenTelemetry spans.
+
+12
+00:00:37,115 --> 00:00:39,706
+Here is application A 1 0 7.
+
+13
+00:00:39,706 --> 00:00:44,149
+Each step shows which agent acted, what context it used, and why.
+
+14
+00:00:44,853 --> 00:00:49,001
+Live, all twelve decisions were traced, with one hundred ninety six
+
+15
+00:00:49,001 --> 00:00:52,773
+OpenTelemetry spans, and the failed workflow resumed from its checkpoint.
