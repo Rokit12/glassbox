@@ -2,7 +2,7 @@
 
 **Theme:** Theme 7 · Best auditability
 **One line:** Anyone can answer 'why did the agent do that?' in two minutes.
-**Repository:** https://github.com/<your-account>/glassbox
+**Repository:** https://github.com/Rokit12/glassbox
 **Demo video:** [docs/demo/glassbox.mp4](docs/demo/glassbox.mp4)
 
 ## Problem
