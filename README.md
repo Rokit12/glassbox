@@ -2,6 +2,22 @@
 
 **Theme 7 · Best auditability.** A seven-agent personal-loan pre-screen (intake → identity/KYC → credit bureau → affordability → policy → decision → notice) makes 12 decisions. Anyone can answer "why did the agent do that?" from the trace in under two minutes.
 
+## Contents
+
+1. [Overview](#overview)
+2. [Live with Claude on hosted Meko](#live-with-claude-on-hosted-meko)
+3. [Demo video](#demo-video)
+4. [Run](#run)
+5. [Setup](#setup)
+6. [OpenTelemetry export](#opentelemetry-export)
+7. [How it's built](#how-its-built)
+8. [Models](#models)
+9. [What running on hosted Meko taught us](#what-running-on-hosted-meko-taught-us)
+10. [Meko plan limits](#meko-plan-limits)
+11. [Notes](#notes)
+
+## Overview
+
 ![Glassbox](docs/screenshots/glassbox.png)
 
 | Brief | Implementation |
@@ -20,10 +36,13 @@ An earlier version (resume from the app's own record of the trace, no per-turn t
 
 Outcomes on the 12 applications: 5 approve / 3 refer / 4 decline, each citing LP-1…LP-6; every applicant gets a plain-language notice (LP-7, artifact).
 
-## Run
-```bash
-uvicorn glassbox.server:app --port 8007     # or: python -m glassbox.headless
-```
+## Live with Claude on hosted Meko
+
+Nov 29, 2026: hosted Meko (Standard tier) plus `claude-sonnet-5-5`, every model call real (0 fallbacks), [log](docs/live/glassbox-live-claude-2026-11-29.log).
+
+Same decisions (5 approve / 3 refer / 4 decline, 184 steps, A-107 resumed from its Meko checkpoint); replays still reproduce because the decision itself is deterministic. Each of the 7 agent turns per decision is now a real model call writing the rationale in the trace: **6,338 tokens per decision**, recorded per turn.
+
+**Dec 1 rerun with OpenTelemetry** ([log](docs/live/glassbox-live-claude-2026-12-01.log), [spans](docs/live/otel-spans-2026-12-01.jsonl)): 12 decisions exported as 12 OTel traces and 196 spans (A-107's bureau timeout as the one ERROR span); the GenAI token attributes on the spans add up to 76,500 = 12 × 6,375, matching the token count in Meko's traces.
 
 ## Demo video
 [docs/demo/glassbox.mp4](docs/demo/glassbox.mp4): narrated, captioned walk-through of every step (captions also in [glassbox.srt](docs/demo/glassbox.srt)). It is recorded from the dashboard on the local Meko stand-in, so anyone can regenerate it, and ends on the numbers from the live run on hosted Meko with Claude.
@@ -35,6 +54,10 @@ Narration is in `docs/demo/narration.json`. The voice is Piper (`pip install pip
 Shot list for a longer hand-recorded version:
 Run 12 → A-107 shows FAILED; its checkpoint memory says `next=credit_bureau` → Resume (trace shows "read checkpoint … from Meko; recovered 2 stages") → open A-109 → **Explain this decision** (read it aloud: 60 seconds) → Raw Meko trace → Audit report.
 
+## Run
+```bash
+uvicorn glassbox.server:app --port 8007     # or: python -m glassbox.headless
+```
 
 ## Setup
 
@@ -55,20 +78,6 @@ Every finished decision is also exported as an **OpenTelemetry trace** ([mekokit
 
 Set `OTEL_EXPORTER_OTLP_ENDPOINT` (OTLP/HTTP) to send them to a backend. Without it, spans go to `<data dir>/otel_spans.jsonl`. Verified: a run produces 12 traces and 196 spans with A-107's bureau timeout as an ERROR span, and all 196 arrived as OTLP protobuf at a local receiver standing in for a backend. `GLASSBOX_OTEL=0` turns the export off.
 
-## Live with Claude on hosted Meko
-
-Nov 29, 2026: hosted Meko (Standard tier) plus `claude-sonnet-5-5`, every model call real (0 fallbacks), [log](docs/live/glassbox-live-claude-2026-11-29.log).
-
-Same decisions (5 approve / 3 refer / 4 decline, 184 steps, A-107 resumed from its Meko checkpoint); replays still reproduce because the decision itself is deterministic. Each of the 7 agent turns per decision is now a real model call writing the rationale in the trace: **6,338 tokens per decision**, recorded per turn.
-
-**Dec 1 rerun with OpenTelemetry** ([log](docs/live/glassbox-live-claude-2026-12-01.log), [spans](docs/live/otel-spans-2026-12-01.jsonl)): 12 decisions exported as 12 OTel traces and 196 spans (A-107's bureau timeout as the one ERROR span); the GenAI token attributes on the spans add up to 76,500 = 12 × 6,375, matching the token count in Meko's traces.
-
-## Models
-
-With `ANTHROPIC_API_KEY` set, agents call Claude (`claude-sonnet-5-5` by default; set `LLM_MODEL` to change it). Here the model writes each agent's rationale in the trace (one model turn per stage, with tokens recorded) and the applicant's notice. What stays deterministic, so results are auditable and replayable: the lending decision itself, which applies the policy's thresholds and codes, so replays reproduce exactly.
-
-Without a key, each model call is replaced by deterministic text built from the same retrieved context, and tokens are estimated from the exact prompt. Every run with a key ends with a line like `llm: claude-sonnet-5-5 · 96 model calls · 0 fallbacks`. Any call that failed is counted as a fallback and its error is shown, never hidden. Extended thinking is off for these short, structured turns (`LLM_THINKING=1` turns it on).
-
 ## How it's built
 
 ```
@@ -81,6 +90,12 @@ scripts/       screenshots.py: runs the dashboard and captures docs/screenshots/
 ```
 
 Offline runs use `mekokit`'s local stand-in, which implements Meko's tool names and the response shapes verified on hosted Meko. Live runs use the same code against `https://mcp.mekodata.ai/mcp` (logs in [docs/live](docs/live)).
+
+## Models
+
+With `ANTHROPIC_API_KEY` set, agents call Claude (`claude-sonnet-5-5` by default; set `LLM_MODEL` to change it). Here the model writes each agent's rationale in the trace (one model turn per stage, with tokens recorded) and the applicant's notice. What stays deterministic, so results are auditable and replayable: the lending decision itself, which applies the policy's thresholds and codes, so replays reproduce exactly.
+
+Without a key, each model call is replaced by deterministic text built from the same retrieved context, and tokens are estimated from the exact prompt. Every run with a key ends with a line like `llm: claude-sonnet-5-5 · 96 model calls · 0 fallbacks`. Any call that failed is counted as a fallback and its error is shown, never hidden. Extended thinking is off for these short, structured turns (`LLM_THINKING=1` turns it on).
 
 ## What running on hosted Meko taught us
 
