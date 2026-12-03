@@ -2,6 +2,8 @@
 
 **Theme 7 · Best auditability.** A seven-agent personal-loan pre-screen (intake → identity/KYC → credit bureau → affordability → policy → decision → notice) makes 12 decisions. Anyone can answer "why did the agent do that?" from the trace in under two minutes.
 
+**Key tools:** **OpenTelemetry** (exports every decision as standard traces for Jaeger, Grafana or Datadog).
+
 ## Contents
 
 1. [Overview](#overview)
