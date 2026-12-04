@@ -242,7 +242,9 @@ class Glassbox(App):
         return res
 
     def _policy(self, a, st, case):
-        hits = self.scopes["policy"].knowledge_search("credit score DTI employment loan size identity sanctions payslip", DP, case, limit=8)
+        # through context_search so Meko's self-learning sees (and can score) the search
+        hits = self.scopes["policy"].context_search("Which lending policy sections cover credit score, debt-to-income, employment, "
+                                                    "loan size, identity and sanctions, and payslips?", DP, case, limit=8)["knowledge"]
         sections = {}
         for h in hits:
             for line in kb.strip_marker(h["chunk_text"]).split("## ")[1:] if "## " in kb.strip_marker(h["chunk_text"]) else [kb.strip_marker(h["chunk_text"])]:

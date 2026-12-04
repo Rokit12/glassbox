@@ -1,0 +1,271 @@
+{
+ "rolled_back": {},
+ "app": "glassbox",
+ "meko": "cloud",
+ "model": "claude-sonnet-5-5",
+ "date": "2026-12-04",
+ "probes_before": {
+  "summary": {
+   "keywords": {
+    "n": 8,
+    "hit@1": 0.375,
+    "hit@3": 1.0,
+    "mrr": 0.688
+   },
+   "question": {
+    "n": 8,
+    "hit@1": 0.5,
+    "hit@3": 1.0,
+    "mrr": 0.75
+   }
+  },
+  "probes": {
+   "keywords": [
+    {
+     "q": "LP-1 credit score minimum",
+     "dp": "glassbox-lending",
+     "rank": 1,
+     "top": "APPLICANT NOTE [A-111] pre-screen outcome DECLINE: credit score 605 is below 620"
+    },
+    {
+     "q": "LP-2 DTI decline",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-105] pre-screen outcome DECLINE: loan is 48% of income (max 40%); max eligible $35,200"
+    },
+    {
+     "q": "LP-3 employment months",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-106] pre-screen outcome REFER: 3 months with current employer (under 6)"
+    },
+    {
+     "q": "LP-4 loan size income",
+     "dp": "glassbox-lending",
+     "rank": 1,
+     "top": "APPLICANT NOTE [A-105] pre-screen outcome DECLINE: loan is 48% of income (max 40%); max eligible $35,200"
+    },
+    {
+     "q": "LP-5 sanctions identity",
+     "dp": "glassbox-lending",
+     "rank": 1,
+     "top": "APPLICANT NOTE [A-110] sanctions-list match; escalate to compliance"
+    },
+    {
+     "q": "LP-6 documents payslip",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-108] pre-screen outcome REFER: payslip is 95 days old (max 60)"
+    },
+    {
+     "q": "LP-7 plain-language notice",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-110] sanctions-list match; escalate to compliance"
+    },
+    {
+     "q": "LP-5 address mismatch",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-109] address on application differs from bureau file; verify manually"
+    }
+   ],
+   "question": [
+    {
+     "q": "What's the minimum credit score for a personal loan?",
+     "dp": "glassbox-lending",
+     "rank": 1,
+     "top": "APPLICANT NOTE [A-111] pre-screen outcome DECLINE: credit score 605 is below 620"
+    },
+    {
+     "q": "At what debt-to-income ratio is an application declined?",
+     "dp": "glassbox-lending",
+     "rank": 1,
+     "top": "APPLICANT NOTE [A-104] pre-screen outcome DECLINE: DTI 55% is above 50%"
+    },
+    {
+     "q": "How long must an applicant have been with their employer?",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-106] pre-screen outcome REFER: 3 months with current employer (under 6)"
+    },
+    {
+     "q": "How large can the requested loan be relative to income?",
+     "dp": "glassbox-lending",
+     "rank": 1,
+     "top": "APPLICANT NOTE [A-105] pre-screen outcome DECLINE: loan is 48% of income (max 40%); max eligible $35,200"
+    },
+    {
+     "q": "What happens on a sanctions-list match?",
+     "dp": "glassbox-lending",
+     "rank": 1,
+     "top": "APPLICANT NOTE [A-110] sanctions-list match; escalate to compliance"
+    },
+    {
+     "q": "How recent must the applicant's payslip be?",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-108] pre-screen outcome REFER: payslip is 95 days old (max 60)"
+    },
+    {
+     "q": "What must every applicant be told about the outcome?",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-106] pre-screen outcome REFER: 3 months with current employer (under 6)"
+    },
+    {
+     "q": "What happens when the address doesn't match the bureau file?",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-109] address on application differs from bureau file; verify manually"
+    }
+   ]
+  }
+ },
+ "probes_after": {
+  "summary": {
+   "keywords": {
+    "n": 8,
+    "hit@1": 0.375,
+    "hit@3": 1.0,
+    "mrr": 0.688
+   },
+   "question": {
+    "n": 8,
+    "hit@1": 0.5,
+    "hit@3": 1.0,
+    "mrr": 0.75
+   }
+  },
+  "probes": {
+   "keywords": [
+    {
+     "q": "LP-1 credit score minimum",
+     "dp": "glassbox-lending",
+     "rank": 1,
+     "top": "APPLICANT NOTE [A-111] pre-screen outcome DECLINE: credit score 605 is below 620"
+    },
+    {
+     "q": "LP-2 DTI decline",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-105] pre-screen outcome DECLINE: loan is 48% of income (max 40%); max eligible $35,200"
+    },
+    {
+     "q": "LP-3 employment months",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-106] pre-screen outcome REFER: 3 months with current employer (under 6)"
+    },
+    {
+     "q": "LP-4 loan size income",
+     "dp": "glassbox-lending",
+     "rank": 1,
+     "top": "APPLICANT NOTE [A-105] pre-screen outcome DECLINE: loan is 48% of income (max 40%); max eligible $35,200"
+    },
+    {
+     "q": "LP-5 sanctions identity",
+     "dp": "glassbox-lending",
+     "rank": 1,
+     "top": "APPLICANT NOTE [A-110] sanctions-list match; escalate to compliance"
+    },
+    {
+     "q": "LP-6 documents payslip",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-108] pre-screen outcome REFER: payslip is 95 days old (max 60)"
+    },
+    {
+     "q": "LP-7 plain-language notice",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-110] sanctions-list match; escalate to compliance"
+    },
+    {
+     "q": "LP-5 address mismatch",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-109] address on application differs from bureau file; verify manually"
+    }
+   ],
+   "question": [
+    {
+     "q": "What's the minimum credit score for a personal loan?",
+     "dp": "glassbox-lending",
+     "rank": 1,
+     "top": "APPLICANT NOTE [A-111] pre-screen outcome DECLINE: credit score 605 is below 620"
+    },
+    {
+     "q": "At what debt-to-income ratio is an application declined?",
+     "dp": "glassbox-lending",
+     "rank": 1,
+     "top": "APPLICANT NOTE [A-104] pre-screen outcome DECLINE: DTI 55% is above 50%"
+    },
+    {
+     "q": "How long must an applicant have been with their employer?",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-106] pre-screen outcome REFER: 3 months with current employer (under 6)"
+    },
+    {
+     "q": "How large can the requested loan be relative to income?",
+     "dp": "glassbox-lending",
+     "rank": 1,
+     "top": "APPLICANT NOTE [A-105] pre-screen outcome DECLINE: loan is 48% of income (max 40%); max eligible $35,200"
+    },
+    {
+     "q": "What happens on a sanctions-list match?",
+     "dp": "glassbox-lending",
+     "rank": 1,
+     "top": "APPLICANT NOTE [A-110] sanctions-list match; escalate to compliance"
+    },
+    {
+     "q": "How recent must the applicant's payslip be?",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-108] pre-screen outcome REFER: payslip is 95 days old (max 60)"
+    },
+    {
+     "q": "What must every applicant be told about the outcome?",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-106] pre-screen outcome REFER: 3 months with current employer (under 6)"
+    },
+    {
+     "q": "What happens when the address doesn't match the bureau file?",
+     "dp": "glassbox-lending",
+     "rank": 2,
+     "top": "APPLICANT NOTE [A-109] address on application differs from bureau file; verify manually"
+    }
+   ]
+  }
+ },
+ "loops": [
+  {
+   "datapack": "glassbox-lending",
+   "fixes": [],
+   "tried": 0,
+   "noted": 0,
+   "score_up": 0,
+   "mean_lift": null,
+   "band_up": 0,
+   "fixed": 0
+  }
+ ],
+ "quality_before": {
+  "glassbox-lending": {
+   "pct": null,
+   "potential_pct": null,
+   "searches": 0,
+   "high": 0
+  }
+ },
+ "quality_after": {
+  "glassbox-lending": {
+   "pct": 0,
+   "potential_pct": 100,
+   "searches": 28,
+   "high": 0
+  }
+ }
+}

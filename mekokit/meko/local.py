@@ -336,8 +336,105 @@ class LocalMekoServer:
         all_kb = self.db.execute("SELECT COALESCE(SUM(LENGTH(chunk_text)),0) FROM kb_chunks WHERE datapack_id=?", (dp,)).fetchone()[0]
         total = (all_mem + all_kb) // 4
         sent = sum(est_tokens(m["memory"]) for m in (mem or [])) + sum(est_tokens(k["chunk_text"]) for k in (kb or []))
+        res, best = self._sl_run(query, dp, int(limit))
+        self._sl_log(query, dp, agent_id, conversation_id, res, best)
         return {"results": {"memory": mem, "knowledge_base": kb, "conversation": conv},
                 "token_savings": {"total_tokens": total, "tokens_sent": sent, "tokens_saved": max(0, total - sent)}}
+
+    # -- self-learning (stand-in for hosted Meko's Self-learning tab) ---------------------------
+    # Hosted Meko logs every context_search with a band (high / mid / low) and a reason, lists the weak
+    # searches as to-dos, and replays one on demand to verify a fix. Same shapes, local scores.
+    SL_HIGH, SL_MID = 0.6, 0.3
+
+    def _sl_band(self, best: float | None) -> tuple[str, str]:
+        if best is None:
+            return "low", "nothing_matched"
+        if best >= self.SL_HIGH:
+            return "high", ""
+        return ("mid", "partial_match") if best >= self.SL_MID else ("low", "weak_match")
+
+    def _sl_run(self, query: str, dp: str, limit: int = 10) -> tuple[list, float | None]:
+        mem = self._search_mem(query, dp, int(limit), 0.0) or []
+        kb = self._search_kb(query, dp, int(limit)) or []
+        res = [{"s": "memory", "id": m["id"], "score": m.get("score", 0), "title": m["memory"][:200], "kind": "memory"} for m in mem]
+        res += [{"s": "knowledge_base", "id": k.get("chunk_id", ""), "score": k.get("score", 0), "title": k["chunk_text"][:200], "kind": "chunk"} for k in kb]
+        res.sort(key=lambda r: -(r["score"] or 0))
+        return res[:limit], (res[0]["score"] if res else None)
+
+    def _sl_log(self, query, dp, agent_id, conversation_id, results, best) -> None:
+        band, reason = self._sl_band(best)
+        self.db.execute("CREATE TABLE IF NOT EXISTS sl_log(id TEXT PRIMARY KEY, dp TEXT, query TEXT, agent_id TEXT, conversation_id TEXT, "
+                        "band TEXT, reason TEXT, best REAL, results TEXT, ts REAL)")
+        self.db.execute("INSERT INTO sl_log VALUES(?,?,?,?,?,?,?,?,?,?)", (str(uuid.uuid4()), dp, query, agent_id, conversation_id, band,
+                        reason, best, json.dumps(results[:10]), time.time()))
+        self.db.commit()
+
+    def _sl_rows(self, dp: str, last: str) -> list:
+        self.db.execute("CREATE TABLE IF NOT EXISTS sl_log(id TEXT PRIMARY KEY, dp TEXT, query TEXT, agent_id TEXT, conversation_id TEXT, "
+                        "band TEXT, reason TEXT, best REAL, results TEXT, ts REAL)")
+        days = int(str(last or "14d").rstrip("d") or 14)
+        return self.db.execute("SELECT * FROM sl_log WHERE dp=? AND ts>=? ORDER BY ts DESC", (dp, time.time() - days * 86400)).fetchall()
+
+    def _sl_row(self, r, full: bool = False) -> dict:
+        out = {"id": r["id"], "searched_at": r["ts"], "query": r["query"], "band": r["band"], "best_score": r["best"],
+               "reason": r["reason"] or None, "category": "coverage" if r["band"] != "high" else None,
+               "agent_id": r["agent_id"], "conversation_id": r["conversation_id"],
+               "todos": ["add_context"] if r["band"] != "high" else []}
+        if full:
+            out["results"] = json.loads(r["results"])
+        return out
+
+    def t_selflearning_status(self, datapack_id: str = "", last: str = "", conversation_id: str = "", **_: Any) -> dict:
+        rows = self._sl_rows(self._dp(datapack_id), last or "14d")
+        high = sum(1 for r in rows if r["band"] == "high")
+        weak = [r for r in rows if r["band"] != "high"]
+        seen, ex = set(), []
+        for r in weak:
+            if r["query"] not in seen and len(ex) < 3:
+                seen.add(r["query"]); ex.append({"log_id": r["id"], "label": r["query"][:80], "detail": r["reason"].replace("_", " "),
+                                                 "count": sum(1 for x in weak if x["query"] == r["query"])})
+        return {"datapack_id": self._dp(datapack_id),
+                "quality": {"pct": round(100 * high / len(rows)) if rows else None, "potential_pct": 100, "searches": len(rows), "high": high},
+                "todos": [{"id": "add_context", "group": "improve", "state": "todo" if weak else "done",
+                           "title": f"Add context for {len(weak)} searches that found little or nothing", "searches": len(weak),
+                           "points": round(100 * len(weak) / len(rows)) if rows else 0,
+                           "shortfall": [{"field": "category", "op": "eq", "value": "coverage"}], "examples": ex}]}
+
+    def t_selflearning_query_log(self, datapack_id: str = "", band: str = "low", last: str = "7d", log_id: str = "",
+                                 page: int = 1, conversation_id: str = "", **_: Any) -> dict:
+        if log_id:
+            self._sl_rows(self._dp(datapack_id), "1d")
+            r = self.db.execute("SELECT * FROM sl_log WHERE id=?", (log_id,)).fetchone()
+            return self._sl_row(r, full=True) if r else {"error": "not_found"}
+        want = None if band == "all" else set(band.split(","))
+        rows = [r for r in self._sl_rows(self._dp(datapack_id), last) if want is None or r["band"] in want]
+        p = max(1, int(page))
+        return {"rows": [self._sl_row(r) for r in rows[(p - 1) * 10:p * 10]], "page": p, "has_more": len(rows) > p * 10}
+
+    def t_selflearning_shortfalls(self, todo_id: str, datapack_id: str = "", last: str = "", page: int = 1,
+                                  conversation_id: str = "", **_: Any) -> dict:
+        rows = [r for r in self._sl_rows(self._dp(datapack_id), last or "14d") if r["band"] != "high"]
+        by = {}
+        for r in rows:
+            by.setdefault(r["query"], []).append(r)
+        items = sorted(by.values(), key=lambda g: -len(g))
+        p = max(1, int(page))
+        return {"todo_id": todo_id, "searches": [{"query": g[0]["query"], "band": g[0]["band"], "best_score": g[0]["best"],
+                                                  "reason": g[0]["reason"], "count": len(g), "state": "open", "log_id": g[0]["id"]}
+                                                 for g in items[(p - 1) * 10:p * 10]], "has_more": len(items) > p * 10}
+
+    def t_selflearning_verify(self, log_id: str = "", test_prompt_id: str = "", datapack_id: str = "",
+                              conversation_id: str = "", **_: Any) -> dict:
+        r = self.db.execute("SELECT * FROM sl_log WHERE id=?", (log_id or test_prompt_id,)).fetchone()
+        if not r:
+            return {"error": "not_found"}
+        added = self.db.execute("SELECT COUNT(*) FROM memories WHERE datapack_id=? AND created>?", (r["dp"], r["ts"])).fetchone()[0]
+        if not added:
+            return {"status": "nothing_added_since_last_run", "before": {"band": r["band"], "best_score": r["best"]}}
+        res, best = self._sl_run(r["query"], r["dp"])
+        band, reason = self._sl_band(best)
+        return {"status": "replayed", "test_prompt_id": r["id"], "before": {"band": r["band"], "best_score": r["best"]},
+                "after": {"band": band, "best_score": best, "reason": reason or None}, "indexing": False}
 
     # -- conversations (decision traces) ----------------------------------
     def t_conversation_create(self, agent_id: str = "meko_agent", title: str = "", datapack_id: str = "", **_: Any) -> dict:

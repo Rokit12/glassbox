@@ -7,16 +7,18 @@
 ## Contents
 
 1. [Overview](#overview)
-2. [Live with Claude on hosted Meko](#live-with-claude-on-hosted-meko)
-3. [Demo video](#demo-video)
-4. [Run](#run)
-5. [Setup](#setup)
-6. [OpenTelemetry export](#opentelemetry-export)
-7. [How it's built](#how-its-built)
-8. [Models](#models)
-9. [What running on hosted Meko taught us](#what-running-on-hosted-meko-taught-us)
-10. [Meko plan limits](#meko-plan-limits)
-11. [Notes](#notes)
+2. [Architecture](#architecture)
+3. [Retrieval quality and Meko self-learning](#retrieval-quality-and-meko-self-learning)
+4. [Live with Claude on hosted Meko](#live-with-claude-on-hosted-meko)
+5. [Demo video](#demo-video)
+6. [Run](#run)
+7. [Setup](#setup)
+8. [OpenTelemetry export](#opentelemetry-export)
+9. [How it's built](#how-its-built)
+10. [Models](#models)
+11. [What running on hosted Meko taught us](#what-running-on-hosted-meko-taught-us)
+12. [Meko plan limits](#meko-plan-limits)
+13. [Notes](#notes)
 
 ## Overview
 
@@ -37,6 +39,50 @@
 An earlier version (resume from the app's own record of the trace, no per-turn tokens) was verified on hosted Meko with results identical to offline, and its replays reproduced from the live traces. **Checkpoint-memory resume verified on hosted Meko** (Nov 25, 2026, [log](docs/live/glassbox-resume.log)): A-107 failed at the bureau, the app's database and local trace mirror were deleted, and Resume found the checkpoint memory in Meko (`completed=intake,identity next=credit_bureau`). It recovered both stages from the trace and finished (APPROVE) without re-running them, with per-turn tokens (195–534) on every agent turn. That run caught a real bug, now fixed: hosted Meko stores trace messages asynchronously, so resume now waits until every checkpointed stage is readable instead of redoing it. Observe links are not checked against the portal. The Observe base URL is undocumented; it's configurable and hasn't been checked against the portal.
 
 Outcomes on the 12 applications: 5 approve / 3 refer / 4 decline, each citing LP-1…LP-6; every applicant gets a plain-language notice (LP-7, artifact).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  APP[Loan application] --> I[Intake] --> ID[Identity] --> CB[Credit bureau] --> AF[Affordability]
+  AF --> PO[Policy agent] --> DE[Decision agent] --> NO[Notice agent]
+  PO -->|context_search| KB[(glassbox-lending<br/>policy KB)]
+  I & ID & CB & AF & PO & DE & NO -->|checkpoint| CK[(Meko memories<br/>checkpoints)]
+  CK -->|resume after failure| CB
+  I & ID & CB & AF & PO & DE & NO -.->|trace| TR[(Meko conversations)]
+  TR --> OT[OpenTelemetry spans<br/>OTLP export]
+  TR --> AUD[Audit report]
+  SL[Meko self-learning] -.->|weak searches → context notes| KB
+```
+
+Solid arrows are what agents read and write in Meko; dotted ones are traces and the self-learning loop.
+
+## Retrieval quality and Meko self-learning
+
+Every repo ships `mekokit/learning.py`, which uses Meko's self-learning tools on the hosted service. It runs in five steps:
+
+1. `selflearning_query_log` lists the agents' searches that Meko rated low or mid.
+2. For each one, Claude checks whether any stored memory or knowledge document answers it.
+3. If one does, the loop adds a `CONTEXT NOTE` memory that pairs the question with that answer word for word.
+4. `selflearning_verify` asks Meko to replay the original search and say whether its score went up.
+5. Eight held-out probes (`glassbox/probes.py`) score retrieval before and after, with hit@1, hit@3 and MRR. If those probes get worse, the loop deletes its own notes.
+
+Run on hosted Meko, 2026-12-04 ([json](docs/live/selflearning-cloud-2026-12-04.json)):
+
+| Probes (held out) | hit@1 | hit@3 | MRR |
+|---|---:|---:|---:|
+| Before · as agents ask today | 38% | 100% | 0.69 |
+| Before · as a plain question | 50% | 100% | 0.75 |
+| After loop · as agents ask today | 38% | 100% | 0.69 |
+| After loop · as a plain question | 50% | 100% | 0.75 |
+
+| Datapack (Meko's replay of real agent searches) | Weak searches | Note added | Score up | Mean score gain | Band up | Reached high |
+|---|---:|---:|---:|---:|---:|---:|
+| glassbox-lending | 0 | 0 | 0 | – | 0 | 0 |
+
+The app now searches through `context_search`, so Meko's self-learning can see its searches. No weak searches had been logged when this ran. The held-out probes find the right answer within the top 3 every time, but rank it first only 38–50% of the time.
+
+Run it yourself: `MEKO_MODE=cloud python -m mekokit.learning glassbox`. Use `--seed` for the local stand-in.
 
 ## Live with Claude on hosted Meko
 
