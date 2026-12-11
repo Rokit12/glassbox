@@ -4,6 +4,8 @@
 
 **Key tools:** **OpenTelemetry** (exports every decision as standard traces for Jaeger, Grafana or Datadog).
 
+**Live demo:** [rokit12.github.io/glassbox/](https://rokit12.github.io/glassbox/). It's a recorded run on hosted Meko with Claude: click the numbered steps to replay what the agents did, and open any item to see its Meko decision trace. To run it live, follow [Setup](#setup).
+
 ## Contents
 
 1. [Overview](#overview)
@@ -105,6 +107,12 @@ Run 12 â†’ A-107 shows FAILED; its checkpoint memory says `next=credit_bureau` â
 ## Run
 ```bash
 uvicorn glassbox.server:app --port 8007     # or: python -m glassbox.headless
+```
+
+To record a run as a static demo page (this is how the live demo was made):
+
+```bash
+MEKO_MODE=cloud python -m mekokit.snapshot glassbox policy run resume audit --out demo-site
 ```
 
 ## Setup
