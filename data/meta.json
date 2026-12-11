@@ -1,0 +1,80 @@
+{
+ "meta": {
+  "slug": "glassbox",
+  "name": "Glassbox",
+  "theme": "Theme 7 \u00b7 Best auditability",
+  "tagline": "anyone can answer 'why did the agent do that?' in 2 minutes",
+  "steps": [
+   {
+    "id": "policy",
+    "label": "Load lending policy",
+    "sub": "knowledge base"
+   },
+   {
+    "id": "run",
+    "label": "Pre-screen 12 applications",
+    "sub": "7 agents; one bureau call times out"
+   },
+   {
+    "id": "resume",
+    "label": "Resume failed workflow",
+    "sub": "from its Meko checkpoint"
+   },
+   {
+    "id": "audit",
+    "label": "Audit report",
+    "sub": "built from trace data"
+   }
+  ],
+  "metric_columns": [
+   "Result"
+  ],
+  "llm": "claude-sonnet-5-5",
+  "feed_title": "Loan applications"
+ },
+ "steps": [
+  "policy",
+  "run",
+  "resume",
+  "audit"
+ ],
+ "frames": 5,
+ "log": [
+  {
+   "step": "policy",
+   "seconds": 0.2,
+   "result": {
+    "added_docs": 0,
+    "already_present": 1
+   }
+  },
+  {
+   "step": "run",
+   "seconds": 452.9,
+   "result": null
+  },
+  {
+   "step": "resume",
+   "seconds": 35.6,
+   "result": {
+    "resumed": 1,
+    "from": "Meko checkpoint memories + trace conversations"
+   }
+  },
+  {
+   "step": "audit",
+   "seconds": 6.9,
+   "result": {
+    "outcomes": {
+     "approve": 5,
+     "decline": 4,
+     "refer": 3
+    }
+   }
+  }
+ ],
+ "repo": "https://github.com/Rokit12/glassbox",
+ "recorded": "2026-12-11",
+ "meko_mode": "cloud",
+ "llm": "claude-sonnet-5-5"
+}
